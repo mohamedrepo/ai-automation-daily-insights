@@ -1,0 +1,64 @@
+name: Sync & Validate
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+
+    - name: Validate JSON files
+      run: |
+        # Check if workflow JSON files are valid
+        for file in *.json; do
+          if [ -f "$file" ]; then
+            echo "Validating $file..."
+            if ! jq empty "$file" 2>/dev/null; then
+              echo "❌ Invalid JSON in $file"
+              exit 1
+            fi
+          fi
+        done
+        echo "✅ All JSON files are valid"
+
+    - name: Check for sensitive files
+      run: |
+        # Ensure no sensitive files are committed
+        sensitive_files=$(find . -name "*.key" -o -name "*.pem" -o -name ".env*" -o -name "n8n-credentials.json" 2>/dev/null)
+        if [ -n "$sensitive_files" ]; then
+          echo "❌ Found sensitive files that should not be committed:"
+          echo "$sensitive_files"
+          exit 1
+        fi
+        echo "✅ No sensitive files found"
+
+    - name: Validate repository structure
+      run: |
+        # Check for required files
+        required_files=("README.md" "daily-ai-insights-workflow.json" "AI-Insights-Workflow-README.md")
+        for file in "${required_files[@]}"; do
+          if [ ! -f "$file" ]; then
+            echo "❌ Missing required file: $file"
+            exit 1
+          fi
+        done
+        echo "✅ Repository structure is valid"
+
+  sync-status:
+    runs-on: ubuntu-latest
+    if: github.event_name == 'push'
+
+    steps:
+    - name: Post sync notification
+      run: |
+        echo "🔄 Repository synced successfully!"
+        echo "📊 Commit: ${{ github.sha }}"
+        echo "👤 Author: ${{ github.actor }}"
+        echo "📅 Date: $(date)"

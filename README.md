@@ -10,6 +10,12 @@ This repository contains n8n workflows that automatically research the latest AI
 - **`daily-ai-insights-workflow.json`** - Manual trigger version for testing
 - **`daily-ai-insights-workflow-scheduled.json`** - Production version with daily 7 AM automation
 
+### Sync & Automation Scripts
+- **`sync-to-github.ps1`** - PowerShell script for Windows sync
+- **`sync-to-github.bat`** - Batch script for Windows sync
+- **`sync-to-github.sh`** - Shell script for Linux/Mac sync
+- **`.github/workflows/sync.yml`** - GitHub Actions for validation
+
 ### Documentation
 - **`AI-Insights-Workflow-README.md`** - Complete setup and configuration guide
 - **`Claude.md`** - Comprehensive n8n workflow building instructions
@@ -24,7 +30,9 @@ This repository contains n8n workflows that automatically research the latest AI
 - **🤖 AI-Powered Research** - Uses OpenRouter with ChatGPT-4 for comprehensive research
 - **📧 Automated Email Delivery** - Professional newsletters via Gmail integration
 - **⏰ Scheduled Execution** - Runs automatically every morning at 7 AM
-- **🔒 Secure Credentials** - Uses n8n's credential system for API key management
+- **� Real-time Sync** - Automatic GitHub synchronization for version control
+- **✅ Automated Validation** - GitHub Actions validate workflows on every push
+- **�🔒 Secure Credentials** - Uses n8n's credential system for API key management
 - **📚 Extensive Documentation** - Complete setup guides and troubleshooting
 
 ## 🚀 Quick Start
@@ -57,6 +65,32 @@ This repository contains n8n workflows that automatically research the latest AI
 
 See `AI-Insights-Workflow-README.md` for detailed setup instructions.
 
+## 🔄 Sync & Automation
+
+### Manual Sync
+Keep your repository up-to-date with local changes:
+```bash
+# Windows PowerShell (recommended)
+.\sync-to-github.ps1
+
+# Windows Batch
+sync-to-github.bat
+
+# Linux/Mac
+./sync-to-github.sh
+```
+
+### Automatic Sync
+- **Git Hooks**: Automatic push on every commit
+- **GitHub Actions**: Validates JSON syntax and repository structure on every push
+- **Status Badge**: Shows validation status in README
+
+### What Gets Synced
+- Workflow JSON files
+- Documentation updates
+- Configuration changes
+- Script improvements
+
 ## 🏗️ Architecture
 
 ```
@@ -72,12 +106,25 @@ Gmail Send (Newsletter Delivery)
 Schedule Trigger → Research API → Newsletter API → Gmail Send
 ```
 
-## 💰 Cost Estimation
+## � Monitoring & Validation
 
-- **OpenRouter API**: ~$0.01-0.05 per execution
-- **Gmail**: Free
-- **n8n**: Free (self-hosted) or cloud pricing
-- **Total**: <$0.10/day for daily insights
+### GitHub Actions
+The repository includes automated validation:
+- ✅ JSON syntax validation for workflow files
+- ✅ Sensitive file detection (prevents credential commits)
+- ✅ Repository structure verification
+- ✅ Automated status reporting
+
+### Workflow Monitoring
+- Check n8n dashboard for execution history
+- Monitor email delivery success
+- Review API usage and costs
+- Track subscriber engagement
+
+### Sync Status
+- GitHub Actions badge shows validation status
+- Commit history shows sync activity
+- Automated notifications on sync completion
 
 ## 🔧 Customization
 
