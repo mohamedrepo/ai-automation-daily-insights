@@ -18,11 +18,19 @@
           "parameters": [
             {
               "name": "Authorization",
-              "value": "Bearer {{$credentials.openrouterApiKey}}"
+              "value": "Bearer {{$credentials.openrouterApi.apiKey}}"
             },
             {
               "name": "Content-Type",
               "value": "application/json"
+            },
+            {
+              "name": "HTTP-Referer",
+              "value": "https://openrouter.ai/"
+            },
+            {
+              "name": "X-Title",
+              "value": "AI Insights Automation"
             }
           ]
         },

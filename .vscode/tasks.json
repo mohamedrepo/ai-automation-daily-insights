@@ -62,12 +62,12 @@
       }
     },
     {
-      "label": "Check n8n Connection",
+      "label": "Test OpenRouter API",
       "type": "shell",
-      "command": "curl",
+      "command": "bash",
       "args": [
-        "-H", "X-N8N-API-KEY: ${input:n8nApiKey}",
-        "${input:n8nUrl}/rest/workflows"
+        "test-openrouter-api.sh",
+        "${input:openrouterApiKey}"
       ],
       "group": {
         "kind": "test",
@@ -79,7 +79,7 @@
         "focus": false,
         "panel": "shared"
       }
-    }
+    },
   ],
   "inputs": [
     {
@@ -91,6 +91,11 @@
     {
       "id": "n8nApiKey",
       "description": "n8n API Key for authentication",
+      "type": "promptString"
+    },
+    {
+      "id": "openrouterApiKey",
+      "description": "OpenRouter API Key for testing",
       "type": "promptString"
     }
   ]

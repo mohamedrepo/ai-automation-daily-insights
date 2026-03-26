@@ -24,25 +24,30 @@ This n8n workflow automatically researches AI automation developments (with a fo
 
 ### 2. Configure OpenRouter API
 
-1. Sign up for an OpenRouter account at https://openrouter.ai/
-2. Get your API key from the dashboard
-3. In n8n, go to **Settings → Credentials**
-4. Click **"Add Credential"**
-5. Choose **"Custom API Token"** or **"HTTP Basic Auth"**
-6. Name it **"openrouterApiKey"**
-7. Add your OpenRouter API key as the token value
-8. Save the credential
+1. **Sign up for OpenRouter**: Go to https://openrouter.ai/ and create an account
+2. **Get your API key**: Copy your API key from the dashboard
+3. **In n8n, create credentials**:
+   - Go to **Settings → Credentials**
+   - Click **"Add Credential"**
+   - Choose **"HTTP Header Auth"** or **"Custom Auth"**
+   - **Name**: `openrouterApi`
+   - **API Key**: Paste your OpenRouter API key
+   - **Save** the credential
 
-The workflow will automatically use this credential with the expression `{{$credentials.openrouterApiKey}}`.
+**Important**: The credential must be named exactly `openrouterApi` for the workflow to find it.
 
 ### 3. Configure Gmail
 
-1. In n8n, go to **Settings → Credentials**
-2. Click **"Add Credential"**
-3. Choose **"Gmail"**
-4. Follow the OAuth flow to authorize n8n to send emails from your Gmail account
-5. The credential will be automatically named and configured
-6. Update the email address in the Gmail node if needed
+1. **In n8n credentials**:
+   - Go to **Settings → Credentials**
+   - Click **"Add Credential"**
+   - Choose **"Gmail OAuth2"**
+   - Follow the OAuth authorization flow
+   - The credential will be automatically configured
+
+2. **Update email address**:
+   - In the workflow, find the "Gmail Send" node
+   - Change the "To" field from `your-email@example.com` to your actual email
 
 ### 4. Customize Settings
 
@@ -78,6 +83,45 @@ Gmail Send
 5. **Switch to Scheduled**: Once testing works, import the scheduled version: `daily-ai-insights-workflow-scheduled.json`
 
 **Note**: The workflow uses direct API calls to OpenRouter, so ensure your API key is properly configured.
+
+## Troubleshooting
+
+### "Authorization failed - please check your credentials" Error
+
+This error occurs in the "Research API" node when the OpenRouter API key is not properly configured.
+
+**Quick Fix:**
+1. **Test API Key**: Use the VS Code task "Test OpenRouter API" to verify your key works
+2. **Check Credential Name**: Ensure the credential in n8n is named exactly `openrouterApi`
+3. **Verify API Key**: Make sure your OpenRouter API key is valid and has credits
+
+**Step-by-Step Resolution:**
+1. Go to https://openrouter.ai/keys
+2. Copy your API key
+3. In n8n: Settings → Credentials → Add Credential
+4. Choose "HTTP Header Auth"
+5. Name: `openrouterApi`
+6. API Key field: paste your key
+7. Save and test the workflow
+
+**Alternative Test:**
+Run the test script manually:
+```bash
+bash test-openrouter-api.sh YOUR_API_KEY_HERE
+```
+
+### Other Common Issues
+
+**"Model not found" Error:**
+- Change the model from `openai/gpt-4o` to `openai/gpt-4o-mini` in the HTTP Request body
+
+**Email Not Sending:**
+- Check Gmail OAuth2 credentials are properly authorized
+- Verify the recipient email address is correct
+
+**Schedule Not Working:**
+- Check the timezone settings in the Schedule Trigger
+- Ensure the workflow is activated (not just saved)
 
 ## Customization Options
 
