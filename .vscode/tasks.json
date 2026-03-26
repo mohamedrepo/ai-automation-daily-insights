@@ -1,0 +1,97 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Validate Fuel Card Workflow",
+      "type": "shell",
+      "command": "node",
+      "args": [
+        "-e",
+        "try { JSON.parse(require('fs').readFileSync('fuel-card-automation-workflow.json', 'utf8')); console.log('✅ Fuel Card Workflow JSON is valid'); } catch(e) { console.error('❌ Invalid JSON:', e.message); process.exit(1); }"
+      ],
+      "group": {
+        "kind": "test",
+        "isDefault": false
+      },
+      "presentation": {
+        "echo": true,
+        "reveal": "always",
+        "focus": false,
+        "panel": "shared"
+      }
+    },
+    {
+      "label": "Import Fuel Card Workflow to n8n",
+      "type": "shell",
+      "command": "curl",
+      "args": [
+        "-X", "POST",
+        "-H", "Content-Type: application/json",
+        "-H", "X-N8N-API-KEY: ${input:n8nApiKey}",
+        "-d", "@fuel-card-automation-workflow.json",
+        "${input:n8nUrl}/rest/workflows"
+      ],
+      "group": {
+        "kind": "build",
+        "isDefault": false
+      },
+      "presentation": {
+        "echo": true,
+        "reveal": "always",
+        "focus": false,
+        "panel": "shared"
+      }
+    },
+    {
+      "label": "Test Fuel Card Excel File",
+      "type": "shell",
+      "command": "powershell",
+      "args": [
+        "-Command",
+        "if (Test-Path 'D:\\Fuel Cards Information.xlsx') { Write-Host '✅ Excel file exists at D:\\Fuel Cards Information.xlsx' } else { Write-Host '❌ Excel file not found at D:\\Fuel Cards Information.xlsx'; exit 1 }"
+      ],
+      "group": {
+        "kind": "test",
+        "isDefault": false
+      },
+      "presentation": {
+        "echo": true,
+        "reveal": "always",
+        "focus": false,
+        "panel": "shared"
+      }
+    },
+    {
+      "label": "Check n8n Connection",
+      "type": "shell",
+      "command": "curl",
+      "args": [
+        "-H", "X-N8N-API-KEY: ${input:n8nApiKey}",
+        "${input:n8nUrl}/rest/workflows"
+      ],
+      "group": {
+        "kind": "test",
+        "isDefault": false
+      },
+      "presentation": {
+        "echo": true,
+        "reveal": "always",
+        "focus": false,
+        "panel": "shared"
+      }
+    }
+  ],
+  "inputs": [
+    {
+      "id": "n8nUrl",
+      "description": "n8n instance URL (e.g., https://your-n8n-instance.com)",
+      "default": "https://n8ncourse.medihelp.top",
+      "type": "promptString"
+    },
+    {
+      "id": "n8nApiKey",
+      "description": "n8n API Key for authentication",
+      "type": "promptString"
+    }
+  ]
+}

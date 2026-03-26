@@ -1,0 +1,390 @@
+{
+  "name": "Fuel Card Details Automation",
+  "nodes": [
+    {
+      "parameters": {
+        "filePath": "D:\\Fuel Cards Information.xlsx",
+        "options": {}
+      },
+      "id": "excel-reader",
+      "name": "Read Fuel Cards Excel",
+      "type": "n8n-nodes-base.spreadsheetFile",
+      "typeVersion": 1,
+      "position": [240, 300]
+    },
+    {
+      "parameters": {
+        "values": {
+          "boolean": [
+            {
+              "name": "Has Details",
+              "value": false
+            }
+          ],
+          "number": [
+            {
+              "name": "Row Index",
+              "value": 0
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "initialize-variables",
+      "name": "Initialize Variables",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.2,
+      "position": [460, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://fuelportal.qnbalahli.com/FuelCard/",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "User-Agent",
+              "value": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36"
+            },
+            {
+              "name": "Accept",
+              "value": "text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,*/*;q=0.8"
+            },
+            {
+              "name": "Accept-Language",
+              "value": "en-US,en;q=0.5"
+            },
+            {
+              "name": "Accept-Encoding",
+              "value": "gzip, deflate, br"
+            },
+            {
+              "name": "Connection",
+              "value": "keep-alive"
+            },
+            {
+              "name": "Upgrade-Insecure-Requests",
+              "value": "1"
+            }
+          ]
+        },
+        "sendBody": false,
+        "options": {}
+      },
+      "id": "initial-page-load",
+      "name": "Load Fuel Portal",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 3,
+      "position": [680, 300]
+    },
+    {
+      "parameters": {
+        "functionCode": "const cards = $input.all();\n\n// Process each fuel card\nfor (let i = 0; i < cards.length; i++) {\n  const card = cards[i].json;\n  \n  // Prepare search request for each card\n  const searchData = {\n    cardName: card['Card Name'],\n    rowIndex: i,\n    originalData: card\n  };\n  \n  // Return search data for next node\n  return [{\n    json: searchData\n  }];\n}\n\nreturn [];"
+      },
+      "id": "process-cards-loop",
+      "name": "Process Cards Loop",
+      "type": "n8n-nodes-base.function",
+      "typeVersion": 1,
+      "position": [900, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://fuelportal.qnbalahli.com/FuelCard/Search",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "User-Agent",
+              "value": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/x-www-form-urlencoded"
+            },
+            {
+              "name": "X-Requested-With",
+              "value": "XMLHttpRequest"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "searchTerm",
+              "value": "={{ $json.cardName }}"
+            },
+            {
+              "name": "fromDate",
+              "value": "={{ $now.minus({months: 1}).format('YYYY-MM-DD') }}"
+            },
+            {
+              "name": "toDate",
+              "value": "={{ $now.format('YYYY-MM-DD') }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "search-card-api",
+      "name": "Search Card API",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 3,
+      "position": [1120, 300]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "https://fuelportal.qnbalahli.com/FuelCard/ExportToExcel",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "User-Agent",
+              "value": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36"
+            },
+            {
+              "name": "Accept",
+              "value": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+            }
+          ]
+        },
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "cardName",
+              "value": "={{ $json.cardName }}"
+            },
+            {
+              "name": "fromDate",
+              "value": "={{ $now.minus({months: 1}).format('YYYY-MM-DD') }}"
+            },
+            {
+              "name": "toDate",
+              "value": "={{ $now.format('YYYY-MM-DD') }}"
+            },
+            {
+              "name": "pageSize",
+              "value": "All"
+            }
+          ]
+        },
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file",
+              "outputPropertyName": "excelFile"
+            }
+          }
+        }
+      },
+      "id": "export-excel-api",
+      "name": "Export to Excel API",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 3,
+      "position": [1340, 300]
+    },
+    {
+      "parameters": {
+        "filePath": "={{ 'D:\\Fuel Card Details_' + $json.cardName + '_' + $now.format('YYYY-MM-DD') + '.xlsx' }}",
+        "options": {}
+      },
+      "id": "save-excel-file",
+      "name": "Save Excel File",
+      "type": "n8n-nodes-base.writeBinaryFile",
+      "typeVersion": 1,
+      "position": [1560, 300]
+    },
+    {
+      "parameters": {
+        "functionCode": "// Extract online balance from the response or Excel data\n// This would need to be customized based on the actual API response structure\n\nconst response = $input.first().json;\nconst originalData = response.originalData;\n\n// Try to extract balance from API response (adjust selector based on actual response)\nlet onlineBalance = 'N/A';\n\n// If the response contains HTML, parse it\nif (response.data && typeof response.data === 'string') {\n  const cheerio = require('cheerio');\n  const $ = cheerio.load(response.data);\n  \n  // Look for balance information (adjust selector as needed)\n  const balanceElement = $('strong').first();\n  if (balanceElement.length > 0) {\n    onlineBalance = balanceElement.text().trim();\n  }\n}\n\n// Return updated card data\nreturn [{\n  json: {\n    ...originalData,\n    'Online Balance': onlineBalance,\n    'Last Updated': $now.format('YYYY-MM-DD HH:mm:ss'),\n    'Export File': 'Fuel Card Details_' + originalData['Card Name'] + '_' + $now.format('YYYY-MM-DD') + '.xlsx'\n  }\n}];"
+      },
+      "id": "extract-balance",
+      "name": "Extract Online Balance",
+      "type": "n8n-nodes-base.function",
+      "typeVersion": 1,
+      "position": [1780, 300]
+    },
+    {
+      "parameters": {
+        "filePath": "D:\\Fuel Cards Information.xlsx",
+        "options": {
+          "sheetName": "Sheet1",
+          "headerRow": 1,
+          "range": "A1:Z1000"
+        }
+      },
+      "id": "update-master-excel",
+      "name": "Update Master Excel",
+      "type": "n8n-nodes-base.spreadsheetFile",
+      "typeVersion": 1,
+      "position": [2000, 300]
+    },
+    {
+      "parameters": {
+        "values": {
+          "string": [
+            {
+              "name": "Status",
+              "value": "✅ Fuel card details processed successfully"
+            },
+            {
+              "name": "Cards Processed",
+              "value": "={{ $input.all().length }}"
+            },
+            {
+              "name": "Timestamp",
+              "value": "={{ $now.format('YYYY-MM-DD HH:mm:ss') }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "completion-summary",
+      "name": "Completion Summary",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.2,
+      "position": [2220, 300]
+    },
+    {
+      "parameters": {
+        "subject": "Fuel Card Processing Complete - {{ $now.format('YYYY-MM-DD') }}",
+        "body": "=<pre>Fuel Card Automation Summary\n\nStatus: {{ $json.Status }}\nCards Processed: {{ $json['Cards Processed'] }}\nTimestamp: {{ $json.Timestamp }}\n\nIndividual card details have been exported and the master Excel file has been updated with online balances.</pre>",
+        "options": {}
+      },
+      "id": "send-notification",
+      "name": "Send Email Notification",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 1,
+      "position": [2440, 300],
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "gmail-oauth2",
+          "name": "Gmail OAuth2"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "excel-reader": {
+      "main": [
+        [
+          {
+            "node": "initialize-variables",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "initialize-variables": {
+      "main": [
+        [
+          {
+            "node": "initial-page-load",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "initial-page-load": {
+      "main": [
+        [
+          {
+            "node": "process-cards-loop",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "process-cards-loop": {
+      "main": [
+        [
+          {
+            "node": "search-card-api",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "search-card-api": {
+      "main": [
+        [
+          {
+            "node": "export-excel-api",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "export-excel-api": {
+      "main": [
+        [
+          {
+            "node": "save-excel-file",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "extract-balance",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "save-excel-file": {
+      "main": [
+        [
+          {
+            "node": "completion-summary",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "extract-balance": {
+      "main": [
+        [
+          {
+            "node": "update-master-excel",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "update-master-excel": {
+      "main": [
+        [
+          {
+            "node": "completion-summary",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "completion-summary": {
+      "main": [
+        [
+          {
+            "node": "send-notification",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {},
+  "staticData": null
+}
